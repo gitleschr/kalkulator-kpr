@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalkulator DBR KPR - Financial Advisor</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f7f6; color: #333; padding: 20px; }
+        .container { max-width: 800px; margin: auto; background: white; padding: 30px; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+        h2 { text-align: center; color: #b71c1c; border-bottom: 2px solid #eee; padding-bottom: 10px; }
+        .section-title { font-weight: bold; margin-top: 20px; color: #0056b3; }
+        .form-group { display: flex; justify-content: space-between; margin-bottom: 10px; align-items: center; }
+        .form-group label { flex: 1; }
+        .form-group input { flex: 1; padding: 8px; border: 1px solid #ccc; border-radius: 4px; text-align: right; }
+        .result-box { background-color: #e3f2fd; padding: 15px; border-radius: 5px; margin-top: 20px; font-size: 1.1em; }
+        .result-item { display: flex; justify-content: space-between; font-weight: bold; margin-bottom: 10px; }
+        .status { text-align: center; padding: 10px; border-radius: 5px; font-weight: bold; color: white; margin-top: 10px; }
+        .status.approve { background-color: #2e7d32; }
+        .status.reject { background-color: #c62828; }
+        button { width: 100%; padding: 12px; background-color: #b71c1c; color: white; border: none; border-radius: 5px; font-size: 16px; cursor: pointer; margin-top: 20px; }
+        button:hover { background-color: #d32f2f; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>DBR Calculator - Konvensional (Beta)</h2>
+    
+    <div class="section-title">A. Penghasilan (Income)</div>
+    <div class="form-group">
+        <label>Nasabah (Rp):</label>
+        <input type="number" id="incNasabah" value="43000000" oninput="calculate()">
+    </div>
+    <div class="form-group">
+        <label>Pasangan (Rp):</label>
+        <input type="number" id="incPasangan" value="0" oninput="calculate()">
+    </div>
+
+    <div class="section-title">B. Kewajiban (Obligations)</div>
+    <div class="form-group">
+        <label>KPR Baru & Existing (Rp):</label>
+        <input type="number" id="oblKPR" value="6995356" oninput="calculate()">
+    </div>
+    <div class="form-group">
+        <label>Kartu Kredit (Rp):</label>
+        <input type="number" id="oblCC" value="0" oninput="calculate()">
+    </div>
+    <div class="form-group">
+        <label>Kredit Non-CC / KPR Lain (Rp):</label>
+        <input type="number" id="oblNonCC" value="7670125" oninput="calculate()">
+    </div>
+    <div class="form-group">
+        <label>Pinjaman Lainnya (Rp):</label>
+        <input type="number" id="oblLain" value="721021" oninput="calculate()">
+    </div>
+
+    <div class="result-box">
+        <div class="result-item">
+            <span>Total Penghasilan:</span>
+            <span id="resIncome">Rp 0</span>
+        </div>
+        <div class="result-item">
+            <span>Total Kewajiban:</span>
+            <span id="resObligation">Rp 0</span>
+        </div>
+        <div class="result-item" style="color: #d32f2f; font-size: 1.2em;">
+            <span>Debt Burden Ratio (DBR):</span>
+            <span id="resDBR">0.00%</span>
+        </div>
+    </div>
+
+    <div id="statusBox" class="status approve">DBR Sesuai Ketentuan</div>
+    
+    <button onclick="window.print()">Cetak / Simpan PDF</button>
+</div>
+
+<script>
+    function formatRupiah(number) {
+        return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(number);
+    }
+
+    function calculate() {
+        let inc1 = parseFloat(document.getElementById('incNasabah').value) || 0;
+        let inc2 = parseFloat(document.getElementById('incPasangan').value) || 0;
+        let obl1 = parseFloat(document.getElementById('oblKPR').value) || 0;
+        let obl2 = parseFloat(document.getElementById('oblCC').value) || 0;
+        let obl3 = parseFloat(document.getElementById('oblNonCC').value) || 0;
+        let obl4 = parseFloat(document.getElementById('oblLain').value) || 0;
+
+        let totalIncome = inc1 + inc2;
+        let totalObligation = obl1 + obl2 + obl3 + obl4;
+        
+        let dbr = 0;
+        if (totalIncome > 0) {
+            dbr = (totalObligation / totalIncome) * 100;
+        }
+
+        document.getElementById('resIncome').innerText = formatRupiah(totalIncome);
+        document.getElementById('resObligation').innerText = formatRupiah(totalObligation);
+        document.getElementById('resDBR').innerText = dbr.toFixed(2) + '%';
+
+        let statusBox = document.getElementById('statusBox');
+        if (dbr <= 60) {
+            statusBox.innerText = "DBR Sesuai Ketentuan (Maks 60%)";
+            statusBox.className = "status approve";
+        } else {
+            statusBox.innerText = "Deviasi (Over DBR > 60%)";
+            statusBox.className = "status reject";
+        }
+    }
+
+    window.onload = calculate;
+</script>
+
+</body>
+</html>
